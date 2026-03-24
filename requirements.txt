@@ -1,0 +1,15 @@
+# 量化选股工具依赖
+fastapi==0.109.0
+uvicorn==0.27.0
+streamlit==1.30.0
+pandas==2.2.0
+numpy==1.26.3
+requests==2.31.0
+akshare>=1.18.0
+python-dotenv==1.0.0
+pydantic==2.5.3
+httpx==0.26.0
+schedule==1.2.0
+
+# 微信推送
+wechatpy==1.8.0
