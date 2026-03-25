@@ -258,6 +258,119 @@ def page_backtest():
                 st.error("回测失败")
 
 
+def page_tracker():
+    """胜率追踪页面"""
+    st.title("📊 胜率追踪")
+
+    # 获取统计数据
+    result = get_api("/api/tracker/statistics")
+
+    if result and result.get('statistics'):
+        stats = result['statistics']
+
+        # 胜率概览
+        st.subheader("📈 胜率概览")
+
+        col1, col2, col3, col4 = st.columns(4)
+        with col1:
+            st.metric("总推荐", stats.get('total', 0))
+        with col2:
+            st.metric("盈利", stats.get('wins', 0))
+        with col3:
+            st.metric("亏损", stats.get('losses', 0))
+        with col4:
+            win_rate = stats.get('win_rate', 0)
+            color = "normal" if win_rate >= 50 else "inverse"
+            st.metric("胜率", f"{win_rate}%", delta_color=color)
+
+        # 平均收益/亏损
+        col1, col2 = st.columns(2)
+        with col1:
+            avg_gain = stats.get('avg_gain', 0)
+            st.metric("平均盈利", f"+{avg_gain}%" if avg_gain > 0 else f"{avg_gain}%")
+        with col2:
+            avg_loss = stats.get('avg_loss', 0)
+            st.metric("平均亏损", f"{avg_loss}%")
+
+        # Pending数量
+        pending = stats.get('pending', 0)
+        if pending > 0:
+            st.warning(f"⏳ 有 {pending} 条待验证记录")
+
+        # 成功案例
+        st.subheader("✅ 成功案例")
+        win_details = stats.get('win_details', [])
+        if win_details:
+            win_df = pd.DataFrame(win_details)
+            win_df.columns = ['推荐日期', '代码', '名称', '推荐价格', '次日开盘', '涨跌幅']
+            st.dataframe(win_df, use_container_width=True)
+        else:
+            st.info("暂无成功案例")
+
+        # 失败案例分析
+        st.subheader("❌ 失败案例分析")
+        loss_details = stats.get('loss_details', [])
+        if loss_details:
+            loss_df = pd.DataFrame(loss_details)
+            loss_df.columns = ['推荐日期', '代码', '名称', '推荐价格', '次日开盘', '涨跌幅', '失败原因']
+            st.dataframe(loss_df, use_container_width=True)
+
+            # 失败原因统计
+            st.subheader("📉 失败原因统计")
+            reasons = {}
+            for item in loss_details:
+                reason = item.get('reason', '未知')
+                reasons[reason] = reasons.get(reason, 0) + 1
+
+            if reasons:
+                reason_df = pd.DataFrame(list(reasons.items()), columns=['失败原因', '次数'])
+                reason_df = reason_df.sort_values('次数', ascending=False)
+                st.bar_chart(reason_df.set_index('失败原因'))
+        else:
+            st.info("暂无失败案例")
+
+        # 手动更新次日价格
+        st.markdown("---")
+        st.subheader("🔄 更新次日价格")
+
+        # 自动获取次日价格
+        if st.button("自动获取次日价格"):
+            with st.spinner("获取中..."):
+                fetch_result = post_api("/api/tracker/fetch-next-prices", {})
+                if fetch_result:
+                    st.success(fetch_result.get('message', '完成'))
+                    st.rerun()
+
+        # 待更新列表
+        pending_result = get_api("/api/tracker/pending")
+        if pending_result and pending_result.get('stocks'):
+            st.markdown("### 待更新股票")
+            for stock in pending_result[:5]:  # Show max 5
+                col1, col2, col3 = st.columns([1, 1, 2])
+                with col1:
+                    st.write(f"**{stock['code']}** {stock.get('name', '')}")
+                with col2:
+                    price = stock.get('price', 0)
+                    st.write(f"推荐价: {price}")
+                with col3:
+                    new_price = st.number_input(
+                        f"次日开盘价 {stock['code']}",
+                        min_value=0.0,
+                        value=float(price) if price else 0.0,
+                        key=f"price_{stock['code']}"
+                    )
+                    if st.button(f"更新", key=f"btn_{stock['code']}"):
+                        result = post_api("/api/tracker/update-price", {
+                            "code": stock['code'],
+                            "next_open": new_price
+                        })
+                        if result:
+                            st.success(f"已更新 {stock['code']}")
+                            st.rerun()
+    else:
+        st.info("暂无数据，请先获取推荐并等待次日验证")
+
+
 def page_settings():
     """设置页面"""
     st.title("⚙️ 设置")
@@ -288,7 +401,7 @@ SERVERCHAN_SCKEY=xxxxx
 st.sidebar.title("🏠 导航")
 page = st.sidebar.radio(
     "选择页面",
-    ["今日推荐", "板块热点", "自选股", "策略回测", "设置"]
+    ["今日推荐", "板块热点", "自选股", "策略回测", "胜率追踪", "设置"]
 )
 
 # 页面路由
@@ -300,6 +413,8 @@ elif page == "自选股":
     page_watchlist()
 elif page == "策略回测":
     page_backtest()
+elif page == "胜率追踪":
+    page_tracker()
 elif page == "设置":
     page_settings()
 

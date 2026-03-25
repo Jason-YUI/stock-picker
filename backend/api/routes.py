@@ -14,7 +14,8 @@ from services import (
     get_fetcher,
     get_notifier,
     get_backtester,
-    get_watchlist_manager
+    get_watchlist_manager,
+    get_tracker
 )
 
 router = APIRouter()
@@ -52,9 +53,19 @@ async def get_recommendations():
     """获取今日股票推荐"""
     try:
         selector = get_selector()
-        recommendations = selector.select_all_strategies()
+        tracker = get_tracker()
 
-        # 添加买入区间和止损价
+        # Check if today's recommendations already exist
+        existing = tracker.get_today_recommendations()
+        if existing:
+            recommendations = existing.get('recommendations', [])
+        else:
+            # Get fresh recommendations
+            recommendations = selector.select_all_strategies()
+            # Save to tracker
+            tracker.add_recommendation(recommendations)
+
+        # Add buy range and stop loss
         for rec in recommendations:
             price = rec.get('price', 0)
             if price:
@@ -300,3 +311,92 @@ async def get_market_summary():
 async def health_check():
     """健康检查"""
     return {'status': 'ok', 'timestamp': datetime.now().isoformat()}
+
+
+# ============ 胜率追踪接口 ============
+
+class UpdateNextPriceRequest(BaseModel):
+    """更新次日开盘价请求"""
+    code: str
+    next_open: float
+
+
+@router.get("/api/tracker/statistics")
+async def get_tracker_statistics():
+    """获取胜率统计"""
+    try:
+        tracker = get_tracker()
+        stats = tracker.get_statistics()
+        return {
+            'status': 'success',
+            'statistics': stats
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/api/tracker/pending")
+async def get_pending_updates():
+    """获取待更新次日价格的推荐"""
+    try:
+        tracker = get_tracker()
+        pending = tracker.get_pending_recommendations()
+        return {
+            'count': len(pending),
+            'stocks': pending
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/api/tracker/update-price")
+async def update_next_day_price(request: UpdateNextPriceRequest):
+    """更新次日开盘价"""
+    try:
+        tracker = get_tracker()
+        tracker.update_next_day_price(request.code, request.next_open)
+        return {
+            'status': 'success',
+            'message': f'Updated {request.code} next open price: {request.next_open}'
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/api/tracker/fetch-next-prices")
+async def fetch_next_day_prices():
+    """自动获取待更新股票的次日开盘价"""
+    try:
+        tracker = get_tracker()
+        pending = tracker.get_pending_recommendations()
+
+        if not pending:
+            return {
+                'status': 'success',
+                'message': 'No pending recommendations',
+                'updated': 0
+            }
+
+        # Get codes to fetch
+        codes = [p['code'] for p in pending]
+        fetcher = get_fetcher()
+        quotes = fetcher.get_realtime_quotes(codes)
+
+        # Update prices
+        updated = 0
+        for rec in pending:
+            for quote in quotes:
+                if quote['code'] == rec['code']:
+                    next_open = quote.get('price', 0)
+                    if next_open > 0:
+                        tracker.update_next_day_price(rec['code'], next_open)
+                        updated += 1
+                    break
+
+        return {
+            'status': 'success',
+            'message': f'Updated {updated} stocks',
+            'updated': updated
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
