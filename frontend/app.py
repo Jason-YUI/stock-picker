@@ -42,14 +42,23 @@ def page_home():
     st.title("📈 今日股票推荐")
     st.markdown(f"**日期**: {datetime.now().strftime('%Y-%m-%d')}")
 
-    # 刷新按钮
+    # 刷新按钮 - 使用session state强制刷新
+    if 'force_refresh' not in st.session_state:
+        st.session_state.force_refresh = False
+
     col1, col2 = st.columns([1, 5])
     with col1:
-        force_refresh = st.button("🔄 刷新推荐")
+        if st.button("🔄 刷新推荐"):
+            st.session_state.force_refresh = True
 
     # 获取推荐数据
     with st.spinner("正在选股..."):
-        endpoint = "/api/recommend?force=true" if force_refresh else "/api/recommend"
+        # 强制刷新时绕过缓存
+        if st.session_state.force_refresh:
+            endpoint = "/api/recommend?force=true"
+            st.session_state.force_refresh = False  # Reset after use
+        else:
+            endpoint = "/api/recommend"
         data = get_api(endpoint)
 
     if data and data.get('recommendations'):

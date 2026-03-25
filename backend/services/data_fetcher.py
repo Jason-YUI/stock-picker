@@ -45,9 +45,10 @@ def create_session() -> requests.Session:
 
 
 def parse_tencent_stock(data: str) -> Optional[Dict]:
-    """解析腾讯财经返回的股票数据"""
+    """Parse Tencent Finance stock data"""
     try:
-        # 格式: v_sh600519="字段1~字段2~..."
+        # Format: v_sh600519="field1~field2~..."
+        data = data.strip()
         if not data or '=' not in data:
             return None
 
@@ -55,7 +56,7 @@ def parse_tencent_stock(data: str) -> Optional[Dict]:
         if len(parts) < 2:
             return None
 
-        code_with_prefix = parts[0].replace('v_', '')
+        code_with_prefix = parts[0].replace('v_', '').strip()
         code = code_with_prefix[2:] if code_with_prefix.startswith('sh') or code_with_prefix.startswith('sz') else code_with_prefix
 
         fields = parts[1].strip('"').split('~')
@@ -64,14 +65,14 @@ def parse_tencent_stock(data: str) -> Optional[Dict]:
 
         return {
             'code': code,
-            'name': fields[1],  # 股票名称
-            'price': float(fields[3]) if fields[3] else 0,  # 当前价格
-            'open': float(fields[5]) if fields[5] else 0,  # 开盘价
-            'high': float(fields[6]) if fields[6] else 0,  # 最高价
-            'low': float(fields[7]) if fields[7] else 0,  # 最低价
-            'volume': int(fields[8]) if fields[8] else 0,  # 成交量(手)
-            'amount': float(fields[9]) if fields[9] else 0,  # 成交额(元)
-            'change_pct': float(fields[31]) if len(fields) > 31 and fields[31] else 0,  # 涨跌幅
+            'name': fields[1],  # Stock name
+            'price': float(fields[3]) if fields[3] else 0,  # Current price
+            'open': float(fields[5]) if fields[5] else 0,  # Open price
+            'high': float(fields[6]) if fields[6] else 0,  # High price
+            'low': float(fields[7]) if fields[7] else 0,  # Low price
+            'volume': int(fields[8]) if fields[8] else 0,  # Volume
+            'amount': float(fields[9]) if fields[9] else 0,  # Amount
+            'change_pct': float(fields[31]) if len(fields) > 31 and fields[31] else 0,  # Change %
         }
     except Exception as e:
         return None

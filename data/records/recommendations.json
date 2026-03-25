@@ -1,0 +1,219 @@
+{
+  "2026-03-25": {
+    "date": "2026-03-25",
+    "recommendations": [
+      {
+        "code": "603444",
+        "name": "吉比特",
+        "price": 373.1,
+        "change_pct": 8.6,
+        "volume": 5399,
+        "turnover": 0,
+        "main_flow": 0,
+        "strategy": "涨停潜力",
+        "reason": "大涨8.6%",
+        "confidence": 62,
+        "scores": {
+          "change_score": 22,
+          "volume_score": 2,
+          "trend_score": 25,
+          "sector_score": 8,
+          "fundament_score": 5
+        },
+        "buy_range": "365.64 ~ 380.56",
+        "stop_loss": 354.44
+      },
+      {
+        "code": "688228",
+        "name": "开普云",
+        "price": 111.18,
+        "change_pct": 5.8,
+        "volume": 1011255,
+        "turnover": 0,
+        "main_flow": 0,
+        "strategy": "强势股",
+        "reason": "大涨5.8%",
+        "confidence": 58,
+        "scores": {
+          "change_score": 18,
+          "volume_score": 2,
+          "trend_score": 25,
+          "sector_score": 8,
+          "fundament_score": 5
+        },
+        "buy_range": "108.96 ~ 113.40",
+        "stop_loss": 105.62
+      },
+      {
+        "code": "300033",
+        "name": "同花顺",
+        "price": 311.61,
+        "change_pct": 5.62,
+        "volume": 38653,
+        "turnover": 0,
+        "main_flow": 0,
+        "strategy": "强势股",
+        "reason": "大涨5.6%",
+        "confidence": 58,
+        "scores": {
+          "change_score": 18,
+          "volume_score": 2,
+          "trend_score": 25,
+          "sector_score": 8,
+          "fundament_score": 5
+        },
+        "buy_range": "305.38 ~ 317.84",
+        "stop_loss": 296.03
+      },
+      {
+        "code": "600486",
+        "name": "扬农化工",
+        "price": 73.0,
+        "change_pct": 3.16,
+        "volume": 26140,
+        "turnover": 0,
+        "main_flow": 0,
+        "strategy": "强势股",
+        "reason": "强势上涨3.2%",
+        "confidence": 50,
+        "scores": {
+          "change_score": 15,
+          "volume_score": 2,
+          "trend_score": 20,
+          "sector_score": 8,
+          "fundament_score": 5
+        },
+        "buy_range": "71.54 ~ 74.46",
+        "stop_loss": 69.35
+      },
+      {
+        "code": "688041",
+        "name": "海光信息",
+        "price": 217.4,
+        "change_pct": 4.13,
+        "volume": 10601379,
+        "turnover": 0,
+        "main_flow": 0,
+        "strategy": "强势股",
+        "reason": "强势上涨4.1%",
+        "confidence": 50,
+        "scores": {
+          "change_score": 15,
+          "volume_score": 2,
+          "trend_score": 20,
+          "sector_score": 8,
+          "fundament_score": 5
+        },
+        "buy_range": "213.05 ~ 221.75",
+        "stop_loss": 206.53
+      },
+      {
+        "code": "600309",
+        "name": "万华化学",
+        "price": 78.45,
+        "change_pct": 3.32,
+        "volume": 173602,
+        "turnover": 0,
+        "main_flow": 0,
+        "strategy": "强势股",
+        "reason": "强势上涨3.3%",
+        "confidence": 50,
+        "scores": {
+          "change_score": 15,
+          "volume_score": 2,
+          "trend_score": 20,
+          "sector_score": 8,
+          "fundament_score": 5
+        },
+        "buy_range": "76.88 ~ 80.02",
+        "stop_loss": 74.53
+      },
+      {
+        "code": "603986",
+        "name": "兆易创新",
+        "price": 278.4,
+        "change_pct": 4.69,
+        "volume": 151503,
+        "turnover": 0,
+        "main_flow": 0,
+        "strategy": "强势股",
+        "reason": "强势上涨4.7%",
+        "confidence": 50,
+        "scores": {
+          "change_score": 15,
+          "volume_score": 2,
+          "trend_score": 20,
+          "sector_score": 8,
+          "fundament_score": 5
+        },
+        "buy_range": "272.83 ~ 283.97",
+        "stop_loss": 264.48
+      },
+      {
+        "code": "688008",
+        "name": "澜起科技",
+        "price": 142.0,
+        "change_pct": 4.43,
+        "volume": 15614165,
+        "turnover": 0,
+        "main_flow": 0,
+        "strategy": "强势股",
+        "reason": "强势上涨4.4%",
+        "confidence": 50,
+        "scores": {
+          "change_score": 15,
+          "volume_score": 2,
+          "trend_score": 20,
+          "sector_score": 8,
+          "fundament_score": 5
+        },
+        "buy_range": "139.16 ~ 144.84",
+        "stop_loss": 134.9
+      },
+      {
+        "code": "600316",
+        "name": "洪都航空",
+        "price": 41.79,
+        "change_pct": 3.28,
+        "volume": 102704,
+        "turnover": 0,
+        "main_flow": 0,
+        "strategy": "强势股",
+        "reason": "强势上涨3.3%",
+        "confidence": 50,
+        "scores": {
+          "change_score": 15,
+          "volume_score": 2,
+          "trend_score": 20,
+          "sector_score": 8,
+          "fundament_score": 5
+        },
+        "buy_range": "40.95 ~ 42.63",
+        "stop_loss": 39.7
+      },
+      {
+        "code": "002475",
+        "name": "立讯精密",
+        "price": 50.97,
+        "change_pct": 4.63,
+        "volume": 1190807,
+        "turnover": 0,
+        "main_flow": 0,
+        "strategy": "强势股",
+        "reason": "强势上涨4.6%",
+        "confidence": 50,
+        "scores": {
+          "change_score": 15,
+          "volume_score": 2,
+          "trend_score": 20,
+          "sector_score": 8,
+          "fundament_score": 5
+        },
+        "buy_range": "49.95 ~ 51.99",
+        "stop_loss": 48.42
+      }
+    ],
+    "status": "pending",
+    "created_at": "2026-03-25T17:50:38.888510"
+  }
+}
