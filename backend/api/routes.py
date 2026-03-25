@@ -61,10 +61,10 @@ async def get_recommendations(force: bool = False):
         if existing and existing.get('recommendations'):
             recommendations = existing.get('recommendations', [])
         else:
-            # Get fresh recommendations
-            recommendations = selector.select_all_strategies()
-            # Save to tracker (only if not force or no existing)
-            if force or not existing:
+            # Get fresh recommendations (bypass cache)
+            recommendations = selector.select_all_strategies(use_cache=not force)
+            # Save to tracker
+            if not existing:
                 tracker.add_recommendation(recommendations)
 
         # Add buy range and stop loss
@@ -132,6 +132,16 @@ async def get_sector_hot():
 
 # ============ 自选股接口 ============
 
+def normalize_stock_code(code: str) -> str:
+    """标准化股票代码"""
+    code = code.strip().lower()
+    # Remove prefixes like sh, sz
+    for prefix in ['sh', 'sz', 'sh', 'sz']:
+        if code.startswith(prefix):
+            code = code[2:]
+    return code
+
+
 @router.get("/api/watchlist")
 async def get_watchlist():
     """获取自选股列表"""
@@ -139,17 +149,19 @@ async def get_watchlist():
         manager = get_watchlist_manager()
         watchlist = manager.get_watchlist()
 
-        # 获取实时行情
+        # Get real-time quotes
         if watchlist:
             fetcher = get_fetcher()
-            codes = [s['code'] for s in watchlist]
+            # Normalize codes for API call
+            codes = [normalize_stock_code(s['code']) for s in watchlist]
             quotes = fetcher.get_realtime_quotes(codes)
 
-            # 合并数据
+            # Merge data
             quote_dict = {q['code']: q for q in quotes}
             for stock in watchlist:
-                if stock['code'] in quote_dict:
-                    q = quote_dict[stock['code']]
+                normalized_code = normalize_stock_code(stock['code'])
+                if normalized_code in quote_dict:
+                    q = quote_dict[normalized_code]
                     stock['price'] = q.get('price', 0)
                     stock['change_pct'] = q.get('change_pct', 0)
 

@@ -62,14 +62,14 @@ class Selector:
             '688041', '688126', '688185', '688223', '688317',
         ]
 
-    def select_all_strategies(self) -> List[Dict]:
+    def select_all_strategies(self, use_cache: bool = True) -> List[Dict]:
         """执行所有策略，返回精选股票"""
         logger.info("=" * 50)
-        logger.info("开始综合选股...")
+        logger.info("Starting comprehensive stock selection...")
         logger.info("=" * 50)
 
-        # 获取实时数据
-        all_stocks = self.fetcher.get_all_stocks_realtime()
+        # Get real-time data (bypass cache if force refresh)
+        all_stocks = self.fetcher.get_all_stocks_realtime(use_cache=use_cache)
 
         if not all_stocks or len(all_stocks) < 10:
             logger.warning("数据不足，使用备用候选")

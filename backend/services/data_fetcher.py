@@ -190,20 +190,21 @@ class DataFetcher:
             logger.error(f"获取实时行情失败: {e}")
             return []
 
-    def get_all_stocks_realtime(self) -> List[Dict]:
+    def get_all_stocks_realtime(self, use_cache: bool = True) -> List[Dict]:
         """获取所有股票实时行情 - 使用腾讯财经"""
-        # 先尝试读取缓存
-        cache_data = self._get_cache('all_stocks')
-        if cache_data:
-            logger.info("使用缓存数据")
-            return cache_data
+        # Try to read cache unless explicitly disabled
+        if use_cache:
+            cache_data = self._get_cache('all_stocks')
+            if cache_data:
+                logger.info("Using cached data")
+                return cache_data
 
-        # 使用腾讯财经获取优先股票
+        # Use Tencent Finance to get priority stocks
         results = self.get_realtime_quotes(self.priority_codes)
 
         if results:
             self._set_cache('all_stocks', results)
-            logger.info(f"通过腾讯财经获取到 {len(results)} 只股票")
+            logger.info(f"Retrieved {len(results)} stocks via Tencent Finance")
 
         return results
 
@@ -251,17 +252,64 @@ class DataFetcher:
         return sorted(limit_stocks, key=lambda x: x['change_pct'], reverse=True)
 
     def get_sector_hot(self) -> List[Dict]:
-        """获取热点板块 - 使用腾讯财经的板块数据"""
-        # 获取市场概况作为热点参考
+        """获取热点板块 - 使用涨跌幅排序的热门股票作为热点参考"""
+        try:
+            # Get real-time data
+            stocks = self.get_all_stocks_realtime(use_cache=False)
+
+            if not stocks:
+                # Fallback to index data if no stock data
+                return self._get_index_data()
+
+            # Sort by change_pct to find hot stocks
+            sorted_stocks = sorted(stocks, key=lambda x: x.get('change_pct', 0), reverse=True)
+
+            # Get top gainers as "hot stocks"
+            results = []
+            seen_sectors = set()
+
+            for s in sorted_stocks[:20]:
+                name = s.get('name', '')
+                change = s.get('change_pct', 0)
+
+                if change <= 0:
+                    break
+
+                # Map to common sectors based on stock name/industry
+                sector = self._guess_sector(s.get('code', ''), name)
+
+                if sector not in seen_sectors:
+                    seen_sectors.add(sector)
+                    results.append({
+                        'code': s.get('code', ''),
+                        'name': sector,
+                        'change_pct': change,
+                        'lead_stock': name,
+                    })
+
+                if len(results) >= 5:
+                    break
+
+            # If we don't have enough sectors, add index data
+            if len(results) < 5:
+                index_data = self._get_index_data()
+                results.extend(index_data[:5-len(results)])
+
+            return results
+
+        except Exception as e:
+            logger.warning(f"获取板块失败: {e}")
+            return self._get_index_data()
+
+    def _get_index_data(self) -> List[Dict]:
+        """获取大盘指数数据"""
         try:
             url = "http://qt.gtimg.cn/q=s_sh000001,s_sz399001"
             response = self.session.get(url, timeout=10)
 
-            # 解析大盘数据
             results = []
             for line in response.text.split(';'):
                 if 's_sh000001' in line:
-                    # 上证指数
                     data = line.split('=')[1].strip('"').split('~')
                     if len(data) > 1:
                         results.append({
@@ -271,7 +319,6 @@ class DataFetcher:
                             'lead_stock': '',
                         })
                 elif 's_sz399001' in line:
-                    # 深证成指
                     data = line.split('=')[1].strip('"').split('~')
                     if len(data) > 1:
                         results.append({
@@ -283,8 +330,44 @@ class DataFetcher:
 
             return results
         except Exception as e:
-            logger.warning(f"获取板块失败: {e}")
+            logger.warning(f"获取指数失败: {e}")
             return []
+
+    def _guess_sector(self, code: str, name: str) -> str:
+        """Guess sector based on stock code and name"""
+        # Common sector mappings
+        sector_keywords = {
+            '新能源': ['宁德', '比亚迪', '光伏', '锂电', '新能', '储能'],
+            '人工智能': ['AI', '智能', '芯片', '半导体', '科大'],
+            '医药': ['医药', '医疗', '药', '康', '健'],
+            '白酒': ['茅台', '五粮液', '泸州', '洋河', '汾酒'],
+            '银行': ['银行', '工行', '建行', '农行', '招行'],
+            '保险': ['保险', '平安', '人寿', '太保'],
+            '券商': ['证券', '券商', '华泰', '中信'],
+            '汽车': ['汽车', '比亚迪', '长安', '长城'],
+            '地产': ['地产', '万科', '保利', '华侨城'],
+            '基建': ['建筑', '基建', '工程', '中铁', '中建'],
+            '电力': ['电力', '电网', '三峡', '水电'],
+            '军工': ['军工', '航发', '中航', '航天'],
+            '消费': ['消费', '家电', '格力', '美的', '海尔'],
+        }
+
+        for sector, keywords in sector_keywords.items():
+            for kw in keywords:
+                if kw in name:
+                    return sector
+
+        # Default sector based on code
+        if code.startswith('600') or code.startswith('601'):
+            return '主板'
+        elif code.startswith('000'):
+            return '深市主板'
+        elif code.startswith('300'):
+            return '创业板'
+        elif code.startswith('68'):
+            return '科创板'
+
+        return '热门股'
 
     def get_daily_kline(self, code: str, days: int = 30) -> pd.DataFrame:
         """获取日K线"""
