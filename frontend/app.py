@@ -45,12 +45,12 @@ def page_home():
     # 刷新按钮
     col1, col2 = st.columns([1, 5])
     with col1:
-        if st.button("🔄 刷新推荐"):
-            st.rerun()
+        force_refresh = st.button("🔄 刷新推荐")
 
     # 获取推荐数据
     with st.spinner("正在选股..."):
-        data = get_api("/api/recommend")
+        endpoint = "/api/recommend?force=true" if force_refresh else "/api/recommend"
+        data = get_api(endpoint)
 
     if data and data.get('recommendations'):
         recommendations = data['recommendations']

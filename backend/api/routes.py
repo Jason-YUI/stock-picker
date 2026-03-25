@@ -49,21 +49,23 @@ class BacktestRequest(BaseModel):
 # ============ 选股相关接口 ============
 
 @router.get("/api/recommend", response_model=StockRecommendResponse)
-async def get_recommendations():
+async def get_recommendations(force: bool = False):
     """获取今日股票推荐"""
     try:
         selector = get_selector()
         tracker = get_tracker()
 
-        # Check if today's recommendations already exist
-        existing = tracker.get_today_recommendations()
-        if existing:
+        # Check if today's recommendations already exist (unless force refresh)
+        existing = None if force else tracker.get_today_recommendations()
+
+        if existing and existing.get('recommendations'):
             recommendations = existing.get('recommendations', [])
         else:
             # Get fresh recommendations
             recommendations = selector.select_all_strategies()
-            # Save to tracker
-            tracker.add_recommendation(recommendations)
+            # Save to tracker (only if not force or no existing)
+            if force or not existing:
+                tracker.add_recommendation(recommendations)
 
         # Add buy range and stop loss
         for rec in recommendations:
